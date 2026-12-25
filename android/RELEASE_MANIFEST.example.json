@@ -1,0 +1,10 @@
+{
+  "android": {
+    "versionCode": 64,
+    "versionName": "6.4",
+    "downloadUrl": "https://github.com/LORDMANUEL/Koi/releases/download/v6.4/KIN-Next-V6.4.apk",
+    "sha256": "REPLACE_WITH_ACTUAL_SIGNED_APK_SHA256",
+    "sizeBytes": 0,
+    "size": 0
+  }
+}
