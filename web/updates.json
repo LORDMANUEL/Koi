@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "published": "2026-12-25",
+  "windows": {
+    "versionCode": 62,
+    "versionName": "6.2",
+    "channel": "candidate",
+    "downloadUrl": "https://kin-golden-koi-luis.lordshadows.chatgpt.site/downloads/KIN_Wallpaper_V62_Update_Candidate_Setup.exe",
+    "sha256": "90090012ed7501cff5827b9a865049fd454a340ff227802a06b64d64b5c9c4d9",
+    "sizeBytes": 4662784,
+    "size": 4662784,
+    "notes": "Modo fondo online, calidad hasta 2K automática, aviso y descarga interna verificada."
+  },
+  "android": {
+    "versionCode": 62,
+    "versionName": "6.2",
+    "channel": "candidate",
+    "downloadUrl": "https://kin-golden-koi-luis.lordshadows.chatgpt.site/downloads/KIN-V6.2-Android-Candidate.apk",
+    "sha256": "152f15b1b301968e789bc81f8082f54a57702ccfca33b75f656e14fc68a07012",
+    "sizeBytes": 2012033,
+    "size": 2012033,
+    "notes": "AUTO calidad hasta resolución nativa 2K, AMOLED, fondo online y actualización interna con confirmación del sistema."
+  }
+}
