@@ -19,9 +19,15 @@
 | **Long & Steel** | Ilustración animada, dragones, humo, espada y capa; adaptación vertical |
 | **Cosmo Launch** | Astronauta alienígena original, cohete, despegue, regreso y cambio de colores |
 
-<p align="center"><img alt="Cosmo Launch: render vertical en reposo" src="https://kin-golden-koi-luis.lordshadows.chatgpt.site/previews/cosmo-portrait-idle.png" width="260"> <img alt="Cosmo Launch: render del despegue" src="https://kin-golden-koi-luis.lordshadows.chatgpt.site/previews/cosmo-portrait-launch.png" width="260"></p>
+<p align="center"><img alt="Cosmo Launch: render vertical en reposo" src="docs/previews/portrait-idle.png" width="260"> <img alt="Cosmo Launch: render del despegue" src="docs/previews/portrait-launch.png" width="260"></p>
 
-> Los previews son renders del motor; no son una prueba de instalación física.
+<p align="center"><img alt="Cosmo Launch: render horizontal del despegue" src="docs/previews/landscape-launch.png" width="680"></p>
+
+### Cuatro escenas del motor local
+
+<p align="center"><img alt="Koi" src="docs/previews/android-render/preview-koi-480x960.jpg" width="170"> <img alt="Ojo" src="docs/previews/android-render/preview-eye-480x960.jpg" width="170"> <img alt="Dragón" src="docs/previews/android-render/preview-dragon-480x960.jpg" width="170"> <img alt="Cosmo" src="docs/previews/android-render/preview-space-480x960.jpg" width="170"></p>
+
+> Capturas del motor local en Chromium, no son pruebas de instalación física. Las capturas horizontales se encuentran en `docs/previews/android-render/`.
 
 ## Descargar
 
@@ -41,7 +47,8 @@ Instalador x64 con WebView2. Las versiones previas se conservan en Sites. La act
 
 - `web/`: galería y animaciones Canvas.
 - `android/`: fuente de WallpaperService y actualizador.
-- `docs/`: manual, resultados y guía de compilación.
+- `windows/`: fuente histórica de V6.2 y sus recursos locales.
+- `docs/`: manual, resultados, renders y guía de compilación.
 - Las claves privadas de firma, contraseñas y datos de telemetría no forman parte del repositorio.
 
 ## Estado de pruebas
@@ -56,3 +63,4 @@ Instalador x64 con WebView2. Las versiones previas se conservan en Sites. La act
 ## Créditos
 
 Proyecto personal de **Luis Manuel Fajardo Rivera (LORDMANUEL)**, desarrollado con asistencia de Hianata Zusumiya (Amix). Cosmo Launch es un personaje de diseño propio, no una imagen oficial ni una afiliación con franquicias. El código y los recursos propios se conservan con sus avisos de autoría; las dependencias de terceros conservan sus licencias originales.
+
