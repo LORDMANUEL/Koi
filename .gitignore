@@ -1,0 +1,16 @@
+# Keep all private keys, credentials, local dependencies and build output out of Git.
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+android/tools/
+android/out/
+windows/*.dll
+windows/*.exe
+windows/payload.zip
+__pycache__/
+.DS_Store
