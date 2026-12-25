@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="KIN — estanque nocturno de dos koi de luz ASCII, un reloj, lluvia de caracteres y escenas ASCII interactivas.">
+<title>KIN | Estanque de Luz</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#050709;color:#aeb8c4}body{font-family:ui-monospace,Consolas,monospace}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;top:18px;right:18px;display:flex;gap:7px;opacity:0;transition:opacity .45s;z-index:2}#hud.show,#hud:hover,#hud:focus-within{opacity:1}button{width:42px;height:40px;border:1px solid #343a3c;border-radius:8px;background:#12171bd9;color:#d9d4c6;font:16px monospace;cursor:pointer;backdrop-filter:blur(8px)}button:hover,button:focus-visible{background:#2c3034;outline:1px solid #daaf76}#info{position:fixed;bottom:15px;left:20px;opacity:0;transition:opacity .4s;color:#a6a2a0;font:12px monospace;pointer-events:none;letter-spacing:.08em}#info.show{opacity:.8}@media(max-width:550px){#hud{right:12px;top:12px}#info{left:12px;font-size:10px}}
+
+#gallery{position:fixed;inset:0;z-index:4;overflow:auto;background:radial-gradient(ellipse at 48% 10%,#21180d 0%,#0a0c10 38%,#050607 74%);color:#e8e3d9;padding:clamp(24px,5vw,64px);font-family:system-ui,-apple-system,sans-serif}
+#gallery[hidden]{display:none}
+.gallery-inner{max-width:1180px;margin:auto}
+.gallery-header{display:flex;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid #ffffff15;padding-bottom:20px}
+.wordmark{font:600 25px ui-monospace,monospace;letter-spacing:.29em;color:#f3d28f}
+.gallery-header small{font-size:12px;text-transform:uppercase;letter-spacing:.16em;color:#a49f93}
+.gallery-intro{padding:clamp(26px,5vw,58px) 0 26px}
+.gallery-intro h1{font-size:clamp(32px,5vw,62px);line-height:1.02;margin:0 0 15px;letter-spacing:-.045em;font-weight:600;max-width:800px}
+.gallery-intro p,.gallery-about p{font-size:16px;line-height:1.65;color:#a7a7ac;max-width:720px;margin:0}
+.gallery-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.scene-card{width:100%;height:auto;text-align:left;display:block;overflow:hidden;padding:0;border-radius:17px;background:#101216;border:1px solid #ffffff1b;font-family:system-ui;color:#eae5da;transition:transform .25s,border-color .25s,box-shadow .25s}
+.scene-card:hover,.scene-card:focus-visible{transform:translateY(-4px);border-color:#e1b86c;box-shadow:0 12px 30px #0009;outline:0;background:#14161a}
+.preview{position:relative;aspect-ratio:16/10;overflow:hidden;background:#030405}
+.preview canvas{width:100%;height:100%;object-fit:contain}
+.preview .badge{position:absolute;top:12px;left:12px;font:10px ui-monospace,monospace;color:#e4c17d;letter-spacing:.11em;padding:5px 8px;border-radius:5px;background:#0009;border:1px solid #d1ba6f42}
+.scene-copy{padding:19px}
+.scene-copy h2{font-size:20px;font-weight:650;margin:0 0 6px}
+.scene-copy p{font-size:14px;line-height:1.5;color:#a4a5ab;margin:0 0 15px}
+.scene-copy span{font-size:13px;color:#e6c687;font-weight:600}
+.gallery-about{margin-top:30px;padding:24px 0;border-top:1px solid #ffffff19}
+.gallery-about h2{font-size:20px;margin:0 0 10px}
+.gallery-credit{display:block;margin-top:16px;color:#d9ba80;font:12px ui-monospace,monospace;letter-spacing:.05em}
+#hud{max-width:calc(100vw - 24px)}
+@media(max-width:750px){.gallery-grid{grid-template-columns:1fr;gap:14px}.gallery-intro{padding-top:30px}.preview{aspect-ratio:16/8}.gallery-header small{font-size:10px}.scene-copy{padding:15px}.gallery-intro h1{font-size:38px}}
+@media(prefers-reduced-motion:reduce){.scene-card{transition:none}}
+</style>
+</head>
+<body><canvas id="pond" aria-label="Dos peces koi ASCII de oro y plata nadan alrededor de un reloj en un estanque nocturno."></canvas>
+<div id="hud" class="show"><button id="gallery-back" aria-label="Volver a la galería" title="Galería / G">▦</button><button id="theme" aria-label="Cambiar escena" title="Cambiar escena / T">鯉</button><button id="pause" aria-label="Pausar animación" title="Pausar / Espacio">II</button><button id="speed" aria-label="Cambiar velocidad" title="Cambiar velocidad">1x</button><button id="clock" aria-label="Mostrar u ocultar reloj" title="Mostrar / ocultar reloj">00</button><button id="full" aria-label="Pantalla completa" title="Pantalla completa / F">[ ]</button></div>
+<div id="info" class="show">K I N &nbsp; / &nbsp; GOLDEN KOI<br>ESPACIO: PAUSA &nbsp; F: PANTALLA COMPLETA &nbsp; C: RELOJ &nbsp; T: ESCENA</div>
+<section id="gallery" hidden aria-label="Galería de arte ASCII">
+<div class="gallery-inner">
+<header class="gallery-header"><div class="wordmark">K I N</div><small>Galería interactiva · Vol. 01 · V6</small></header>
+<div class="gallery-intro"><h1>Entre la luz y<br>la oscuridad.</h1><p>Cuatro mundos creados con caracteres, luz y movimiento. Elegí una escena para sumergirte en ella.</p></div>
+<div class="gallery-grid">
+<button class="scene-card" data-scene="koi"><div class="preview"><canvas id="mini-koi" width="480" height="300"></canvas><span class="badge">01 · SERENIDAD</span></div><div class="scene-copy"><h2>Golden Koi</h2><p>Dos koi de oro y plata, nadando en un estanque nocturno.</p><span>Explorar escena</span></div></button>
+<button class="scene-card" data-scene="eye"><div class="preview"><canvas id="mini-eye" width="480" height="300"></canvas><span class="badge">02 · MISTERIO</span></div><div class="scene-copy"><h2>Crimson Eye</h2><p>Una mirada viva: tres toques fruncen la ceja, enfocan la pupila y luego vuelve a la calma.</p><span>Explorar escena</span></div></button>
+<button class="scene-card" data-scene="dragon"><div class="preview"><canvas id="mini-dragon" width="480" height="300"></canvas><span class="badge">03 · LEYENDA</span></div><div class="scene-copy"><h2>Long &amp; Steel</h2><p>La ilustración original cobra vida: escamas, humo, ojos, espada y capa.</p><span>Explorar escena</span></div></button>
+<button class="scene-card" data-scene="space"><div class="preview"><canvas id="mini-space" width="480" height="300"></canvas><span class="badge">04 · AVENTURA</span></div><div class="scene-copy"><h2>Cosmo Launch</h2><p>Un pequeño astronauta en un cohete retro. Tocá para despegar entre estrellas y volver a la luna.</p><span>Explorar escena</span></div></button>
+</div>
+<div class="gallery-about"><h2>¿Qué es el arte ASCII?</h2><p>Es una forma de ilustrar usando letras, números y símbolos como pinceles. En KIN, los caracteres se combinan con técnicas de animación e interacción para crear escenas que responden a tu presencia, sin necesidad de cámara.</p><span class="gallery-credit">CREADO JUNTOS · LUIS RIVERA + HIANATA ZUSUMIYA (AMIX)</span></div>
+</div></section>
+<script src="eye-v8.js"></script>
+<script src="dragon-landscape-v10.js"></script>
+<script src="dragon-mobile-v10.js"></script>
+<script src="dragon-responsive-v10.js"></script>
+<script src="space-scene.js"></script>
+<script>
+'use strict';
+const canvas=document.getElementById('pond'),ctx=canvas.getContext('2d',{alpha:false});
+const TAU=Math.PI*2, PI=Math.PI;
+const palettes=[[247,204,132],[216,224,222]];
+const glyphs=['.',':','+','*','o'];
+const rand=(seed)=>{const x=Math.sin(seed*127.1+311.7)*43758.5453123;return x-Math.floor(x);};
+const lerp=(a,b,t)=>a+(b-a)*t;
+const clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+let W=1,H=1,dpr=1,S=1,CX=0,CY=0, bg, fishSprites=[]; let nativeWidth=480,nativeHeight=960;
+let last=0, phaseTime=0, paused=matchMedia('(prefers-reduced-motion: reduce)').matches, speed=1, showClock=true, fps=45;
+const ripples=[];
+const eye=window.KinEye?.create(ctx),dragon=window.KinDragon?.create(ctx),space=window.KinSpace?.create(ctx);
+const themeOrder=['koi','eye','dragon','space'].filter(x=>x==='koi'||(x==='eye'?eye:x==='dragon'?dragon:space));
+const themeLabels={koi:'GOLDEN KOI',eye:'CRIMSON EYE',dragon:'DRAGON DUEL',space:'COSMO LAUNCH'};
+const themeIcons={koi:'鯉',eye:'◉',dragon:'龍',space:'🚀'};
+let theme='koi',galleryOpen=true,previewIndex=0;
+try{const fromURL=new URLSearchParams(location.search).get('theme'),saved=localStorage.getItem('kin-theme');if(themeOrder.includes(fromURL)){theme=fromURL;galleryOpen=false;}else if(themeOrder.includes(saved))theme=saved}catch(_){}
+const scenes={eye,dragon,space};
+const gallery=document.getElementById('gallery');
+function showGallery(){galleryOpen=true;gallery.hidden=false;document.getElementById('hud').style.visibility='hidden';document.getElementById('info').style.visibility='hidden';if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});}
+function openScene(t){galleryOpen=false;gallery.hidden=true;document.getElementById('hud').style.visibility='';document.getElementById('info').style.visibility='';setTheme(t);document.documentElement.requestFullscreen?.().catch(()=>{});}
+document.querySelectorAll('[data-scene]').forEach(b=>b.addEventListener('click',()=>openScene(b.dataset.scene)));
+document.getElementById('gallery-back').addEventListener('click',showGallery);
+function renderPreview(t){
+ const old=theme;theme=themeOrder[previewIndex++%themeOrder.length];render(t);
+ const target=document.getElementById('mini-'+theme), mini=target.getContext('2d');mini.fillStyle='#030405';mini.fillRect(0,0,target.width,target.height);
+ const ar=target.width/target.height,sw=Math.min(canvas.width,canvas.height*ar),sh=sw/ar;
+ mini.drawImage(canvas,(canvas.width-sw)/2,(canvas.height-sh)/2,sw,sh,0,0,target.width,target.height);theme=old;
+}
+
+function setTheme(t){
+ theme=t;document.getElementById('theme').textContent=themeIcons[t];document.getElementById('theme').setAttribute('aria-label','Cambiar escena: '+themeLabels[t]);document.getElementById('info').innerHTML='K I N &nbsp; / &nbsp; '+themeLabels[t]+'<br>ESPACIO: PAUSA &nbsp; F: PANTALLA COMPLETA &nbsp; C: RELOJ &nbsp; T: ESCENA'+(t==='koi'?'':t==='eye'?' &nbsp; 3 TOQUES: ENOJO':t==='space'?' &nbsp; TOCA: DESPEGAR':' &nbsp; TOCA: COLOR Y ATAQUE')+' &nbsp; G: GALERÍA';
+ canvas.setAttribute('aria-label',t==='koi'?'Dos peces koi ASCII nadan alrededor de un reloj':t==='eye'?'Ojo ASCII con parpadeo y seguimiento del cursor':t==='space'?'Astronauta alienígena en un cohete interactivo':'Dragón chino y caballero en combate ASCII');
+ try{localStorage.setItem('kin-theme',t)}catch(_){}
+ reveal();render(phaseTime);
+}
+
+const widthTable=[[0,4],[.025,17],[.08,28],[.18,39],[.31,43],[.43,38],[.55,29],[.69,18],[.83,9],[.95,5],[1,4]];
+function widthAt(u){for(let i=1;i<widthTable.length;i++){let [a,x]=widthTable[i-1],[b,y]=widthTable[i];if(u<=b){const t=clamp((u-a)/(b-a),0,1);return lerp(x,y,t*t*(3-2*t))}}return 4}
+// The spine follows a circular orbit and adds a traveling tail wave.
+function spine(a,u,t){
+ let theta=a-u*1.34, wave=(Math.sin(t*2.4-u*7.2)*9+Math.sin(t*1.67-u*3.7)*3)*Math.pow(Math.abs(u),1.5);
+ let r=177+wave+4*Math.sin(t*.68+theta*2);
+ return {x:r*Math.cos(theta),y:r*Math.sin(theta)};
+}
+function frame(a,u,t){let p=spine(a,u,t),q=spine(a,u-.001,t),dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;let fx=dx/d,fy=dy/d;return {x:p.x,y:p.y,fx,fy,nx:-fy,ny:fx};}
+const scales=[];for(let i=0;i<=63;i++){let u=i/63, n=Math.max(2,Math.floor(widthAt(u)*2/3.6));for(let j=0;j<=n;j++){let v=((j+.25*(i%2))/n)*2-1;if(Math.abs(v)>1.04)continue;let id=i*89+j;scales.push({u:clamp(u+(rand(id+7)-.5)*.008,0,1),v:clamp(v+(rand(id+1)-.5)*.045,-1,1),rand:rand(id+2),kind:rand(id+3)<.12?1:0,seed:rand(id+4)*TAU})}}
+const fins=[];
+function fan(startU,side,length,spread,kind,nr,nz){
+ for(let j=0;j<=nr;j++){let q=j/nr;for(let k=1;k<=nz;k++){const z=k/nz;fins.push({startU,side,length,spread,kind,q,z,r:rand(995+fins.length)})}}
+}
+fan(.27,1,62,50,'pectoral',15,23);fan(.27,-1,58,46,'pectoral',15,21);
+fan(.58,1,31,25,'pelvic',9,13);fan(.58,-1,31,24,'pelvic',9,12);
+fan(1,1,77,49,'tail',25,28);fan(1,-1,77,49,'tail',25,28);
+const rain=Array.from({length:62},(_,i)=>({x:rand(i+200),y:rand(i+400),v:5+rand(i+600)*13,seed:rand(i+900)*50,n:2+Math.floor(rand(i+1200)*5)}));
+const motes=Array.from({length:80},(_,i)=>({x:rand(i+1700),y:rand(i+1900),s:rand(i+2100),p:rand(i+2300)*TAU}));
+function makeSprites(){
+ fishSprites=palettes.map(color=>Array.from({length:9},(_,b)=>glyphs.map((g,j)=>{
+ const s=document.createElement('canvas');s.width=s.height=22;
+ const c=s.getContext('2d');let a=(b+1)/9,base=color.map(v=>Math.round(v*(.50+.50*a)));
+ c.font='bold '+(j===4?15:19)+'px monospace';c.textAlign='center';c.textBaseline='middle';
+ c.fillStyle='rgba('+base.join(',')+','+(.35+.65*a)+')';
+ if(b>=6){c.shadowColor='rgba('+color.join(',')+',.24)';c.shadowBlur=3}
+ c.fillText(g,11,10.5);return s;
+ })));
+}
+function resize(){
+ W=nativeWidth;H=nativeHeight;dpr=1;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+ CX=W/2;CY=H/2;S=Math.min(W,H)*.00165;fps=W<650?30:45;eye?.resize(W,H);dragon?.resize(W,H);space?.resize(W,H);
+ bg=document.createElement('canvas');bg.width=canvas.width;bg.height=canvas.height;
+ const b=bg.getContext('2d');b.scale(dpr,dpr);
+ const g=b.createRadialGradient(CX,CY,0,CX,CY,Math.max(W,H)*.68);g.addColorStop(0,'#0c1115');g.addColorStop(.40,'#080c0f');g.addColorStop(1,'#020406');b.fillStyle=g;b.fillRect(0,0,W,H);
+ for(let i=0;i<500;i++){const x=rand(i+3200)*W,y=rand(i+4400)*H;b.fillStyle='rgba(106,127,143,'+(.012+rand(i+5000)*.027)+')';b.fillRect(x,y,1,1)}
+}
+function symbol(x,y,k,level,kind,size=6.2){
+ const l=clamp(Math.floor(level*8.99),0,8),sp=fishSprites[k][l][kind];ctx.drawImage(sp,x-size/2,y-size/2,size,size);
+}
+function drawFish(a,t,k){
+ const flip=k===0?1:-1;
+ // Long, delicate fin rays, with transparent edges and a forked tail.
+ const cache=new Map();
+ for(const p of fins){
+  const key=p.startU, f=cache.get(key)||frame(a,key,t);cache.set(key,f);
+  const {q,z,side,length,spread,kind,r}=p,sway=Math.sin(t*2.8+q*3.2+z*4)*4*z;
+  let x,y,alpha;
+  if(kind==='tail'){
+   const fanShape=q, lobes=.55+.45*Math.sin(q*Math.PI*.83);
+   const backward=length*z*lobes;
+   const lateral=side*(4+spread*fanShape*z)+sway;
+   x=f.x-f.fx*backward+f.nx*lateral;
+   y=f.y-f.fy*backward+f.ny*lateral;
+   alpha=(.38+.46*(1-z))*(.48+.52*Math.sin(q*Math.PI))* (.80+.20*Math.sin(t*2+p.r*7));
+  }else{
+   const spreadShape=Math.sin(q*Math.PI)*.72+.18;
+   const lateral=side*(widthAt(key)*.72+spread*spreadShape*z);
+   const backward=length*z*(.33+.67*q)+sway;
+   x=f.x-f.fx*backward+f.nx*lateral;
+   y=f.y-f.fy*backward+f.ny*lateral;
+   alpha=(.32+.46*(1-z))*(.35+.65*Math.sin(q*PI));
+  }
+  if(alpha>.055)symbol(x,y,k,alpha,p.r>.72?1:0,9.2);
+ }
+ // Body glints follow rows of overlapping scales.
+ let prevU=-2,f;
+ for(const p of scales){
+  if(Math.abs(p.u-prevU)>.003){f=frame(a,p.u,t);prevU=p.u}
+  const w=widthAt(p.u),v=p.v,edge=Math.pow(1-clamp(Math.abs(v),0,1),.45);
+  const shimmer=.5+.5*Math.sin(t*2.1+p.seed+p.u*9);
+  const light=clamp(.24+.5*edge+.21*Math.sin(v*2.15+flip*.8)+.08*shimmer,0,1);
+  const shade=.58+.42*Math.sin(Math.PI*(.12+p.u*.81));
+  const pattern=(k===0?.9:1)*(.85+.15*Math.sin(p.u*24+v*5));
+  const b=clamp(light*shade*pattern*1.13+.15*p.rand,0,1);
+  let x=f.x+f.nx*(v*w),y=f.y+f.ny*(v*w);
+  const kind=b>.80&&p.rand>.67?2:p.rand>.55?1:0;
+  symbol(x,y,k,b,kind,9.7+1.8*edge);
+ }
+ // Dorsal ridge and facial highlights: staggered ASCII glyphs, not filled silhouettes.
+ for(let n=0;n<45;n++){
+  const u=.13+n*.013,p=frame(a,u,t),w=widthAt(u),o=.13*w+Math.sin(t+n*.5)*2;
+  symbol(p.x+p.nx*o,p.y+p.ny*o,k,.78+.20*Math.sin(n*.38+t),2,8.8)
+ }
+ const h=frame(a,.083,t), tip=frame(a,.004,t);
+ for(const side of [-1,1]){
+  const ex=h.x+h.nx*side*widthAt(.083)*.71,ey=h.y+h.ny*side*widthAt(.083)*.71;
+  ctx.fillStyle='#080b0c';ctx.beginPath();ctx.arc(ex,ey,3.9,0,TAU);ctx.fill();
+  symbol(ex,ey,k,.95,4,6.7);
+  for(let j=0;j<9;j++){let f=j/9,x=tip.x+tip.fx*16*f+tip.nx*side*(6+10*f+2*Math.sin(t*3+f*3)),y=tip.y+tip.fy*16*f+tip.ny*side*(6+10*f+2*Math.sin(t*3+f*3));symbol(x,y,k,.5*(1-f),0,4.7)}
+ }
+}
+const digits={
+'0':['111','101','101','101','101','101','111'],
+'1':['010','110','010','010','010','010','111'],
+'2':['111','001','001','111','100','100','111'],
+'3':['111','001','001','111','001','001','111'],
+'4':['101','101','101','111','001','001','001'],
+'5':['111','100','100','111','001','001','111'],
+'6':['111','100','100','111','101','101','111'],
+'7':['111','001','001','010','010','100','100'],
+'8':['111','101','101','111','101','101','111'],
+'9':['111','101','101','111','001','001','111'],
+':':['0','0','1','0','1','0','0']};
+function drawClock(t){
+ if(!showClock)return;const date=new Date(),str=String(date.getHours()).padStart(2,'0')+':'+String(date.getMinutes()).padStart(2,'0');
+ const cell=6.2, gap=cell, widths=Array.from(str,c=>digits[c][0].length*cell),total=widths.reduce((a,b)=>a+b,0)+(str.length-1)*gap;
+ let x=-total/2,y=-23;ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 8px monospace';
+ for(let i=0;i<str.length;i++){
+  const a=digits[str[i]];
+  for(let row=0;row<a.length;row++){for(let col=0;col<a[row].length;col++)if(a[row][col]==='1'){
+   let glow=.84+.10*Math.sin(t*2+row+col);ctx.fillStyle='rgba(228,214,183,'+glow+')';ctx.fillText((row+col+i)%5===0?'*':'+',x+col*cell+cell/2,y+row*cell);
+  }}
+  x+=widths[i]+gap;
+ }
+ ctx.fillStyle='rgba(158,170,172,.72)';ctx.font='11px monospace';ctx.fillText(date.toLocaleDateString('es-HN',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase(),0,31);
+ // A drip of seconds travels down and fades away.
+ const sec=String(date.getSeconds()).padStart(2,'0');
+ const frac=(date.getMilliseconds()/1000);
+ ctx.font='10px monospace';ctx.fillStyle='rgba(198,169,124,'+(.6*(1-frac))+')';ctx.fillText(':'+sec,0,49+frac*12);
+ for(let i=0;i<6;i++){let f=(t*.28+i/6)%1;ctx.fillStyle='rgba(144,172,181,'+(.30*(1-f))+')';ctx.fillText(i%3===0?':':'.',Math.sin(i*7+t*.4)*4,63+45*f)}
+}
+function background(t){
+ ctx.drawImage(bg,0,0,W,H);ctx.lineWidth=.65;
+ for(let j=0;j<17;j++){
+  const y=(j/16)*H,am=7+rand(j+50)*13;ctx.beginPath();
+  for(let x=-20;x<W+20;x+=28){let yy=y+am*Math.sin(x*.012+t*.38+j*.9)+5*Math.sin(x*.023-t*.3+j);if(x===-20)ctx.moveTo(x,yy);else ctx.lineTo(x,yy)}
+  ctx.strokeStyle='rgba(100,129,142,'+(.023+.025*(.5+.5*Math.sin(t*.5+j)))+')';ctx.stroke()
+ }
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='9px monospace';
+ for(const p of motes){
+  let x=(p.x*W+8*Math.sin(t*.19+p.p)),y=p.y*H+9*Math.cos(t*.17+p.p);
+  ctx.fillStyle='rgba(170,192,201,'+(.06+.18*(.5+.5*Math.sin(t*.70+p.p)))+')';ctx.fillText(p.s>.7?'+':'.',x,y);
+ }
+ for(const r of rain){
+  const x=r.x*W, y=(r.y*H+t*r.v)%(H+95)-70;
+  for(let j=0;j<r.n;j++){
+   const light=(1-j/r.n)*.10;ctx.fillStyle='rgba(123,152,161,'+light+')';
+   ctx.fillText(['.','|',':','0','1'][Math.floor((r.seed+j+Math.floor(t*.6))%5)],x,y-j*13)
+  }
+ }
+ for(let i=ripples.length-1;i>=0;i--){let r=ripples[i],age=t-r.at;if(age>6){ripples.splice(i,1);continue}ctx.strokeStyle='rgba(180,192,199,'+(.13*(1-age/6))+')';ctx.beginPath();ctx.ellipse(r.x,r.y,age*34,age*17,0,0,TAU);ctx.stroke()}
+}
+function render(t){
+ if(theme!=='koi'&&scenes[theme]){scenes[theme].render(t);if(showClock){ctx.save();ctx.translate(CX,theme==='space'||H>W*1.2?H*.07:H*.84);ctx.scale(Math.min(S,H>W*1.2?.65:.9),Math.min(S,H>W*1.2?.65:.9));drawClock(t);ctx.restore()}return;}
+ background(t);ctx.save();ctx.translate(CX,CY);ctx.scale(S,S);
+ // A faint central aureole gives the empty center depth.
+ const g=ctx.createRadialGradient(0,0,50,0,0,268);g.addColorStop(0,'rgba(8,11,14,0.11)');g.addColorStop(.46,'rgba(72,94,94,0.025)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(-280,-280,560,560);
+ const spin=-1.72+t*.205;drawFish(spin,t,1);drawFish(spin+PI,t+.54,0);drawClock(t);ctx.restore()
+}
+function loop(now){requestAnimationFrame(loop);if(document.hidden)return;const elapsed=now-last;if(elapsed<1000/(galleryOpen?24:fps)-2)return;const dt=Math.min(elapsed,125)/1000;last=now;if(!paused)phaseTime+=dt*speed;if(galleryOpen)renderPreview(phaseTime);else render(phaseTime)}
+makeSprites();resize();render(phaseTime);
+addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{last=performance.now()});
+const hud=document.getElementById('hud'),info=document.getElementById('info');let hideTimer;
+function reveal(){hud.classList.add('show');info.classList.add('show');clearTimeout(hideTimer);hideTimer=setTimeout(()=>{hud.classList.remove('show');info.classList.remove('show')},2800)}
+function toggle(){paused=!paused;document.getElementById('pause').textContent=paused?'>':'II'}
+function full(){if(document.fullscreenElement){document.exitFullscreen?.().catch(()=>{})}else{document.documentElement.requestFullscreen?.().catch(()=>{})}}
+document.getElementById('pause').onclick=toggle;
+document.getElementById('theme').onclick=()=>setTheme(themeOrder[(themeOrder.indexOf(theme)+1)%themeOrder.length]);
+document.getElementById('clock').onclick=()=>{showClock=!showClock;document.getElementById('clock').style.opacity=showClock?1:.5};
+document.getElementById('speed').onclick=()=>{speed=speed===1?.5:speed===.5?1.5:1;document.getElementById('speed').textContent=speed+'x'};
+document.getElementById('full').onclick=full;
+canvas.addEventListener('pointerdown',e=>{if(theme==='koi'){ripples.push({x:e.clientX,y:e.clientY,at:phaseTime});if(ripples.length>8)ripples.shift()}else scenes[theme]?.interact(e.clientX,e.clientY,phaseTime);reveal()});
+addEventListener('pointermove',e=>{if(!galleryOpen){scenes[theme]?.point(e.clientX,e.clientY,phaseTime);reveal()}},{passive:true});addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();toggle()}else if(e.key.toLowerCase()==='f')full();else if(e.key.toLowerCase()==='c')document.getElementById('clock').click();else if(e.key.toLowerCase()==='t')document.getElementById('theme').click();else if(e.key.toLowerCase()==='g'||e.key==='Escape'){showGallery()}else if(e.key.toLowerCase()==='h'){hud.classList.toggle('show');info.classList.toggle('show')}});
+setTheme(theme);galleryOpen=false;gallery.hidden=true;hud.style.display='none';info.style.display='none';
+window.kinNativeFrame=function(w,h,scene,clock,seconds,touches,quality){
+  if(!themeOrder.includes(scene))scene='koi';
+  if(w!==nativeWidth||h!==nativeHeight){nativeWidth=w;nativeHeight=h;resize()}
+  if(theme!==scene)setTheme(scene);
+  showClock=!!clock;
+  phaseTime+=Math.max(0,Math.min(.20,Number(seconds)||0));
+  for(const touch of touches||[]){
+    const x=Math.max(0,Math.min(W,touch[0]*W)),y=Math.max(0,Math.min(H,touch[1]*H));
+    if(theme==='koi'&&touch[2]){ripples.push({x,y,at:phaseTime});if(ripples.length>8)ripples.shift()}
+    else if(theme!=='koi'){if(touch[2])scenes[theme]?.interact(x,y,phaseTime);else scenes[theme]?.point(x,y,phaseTime)}
+  }
+  render(phaseTime);
+  return (quality===1 ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg',quality||.86)).split(',')[1];
+};
+
+</script></body></html>
